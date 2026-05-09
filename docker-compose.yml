@@ -1,0 +1,54 @@
+version: '3.9'
+
+services:
+
+  postgres-db:
+    image: postgres:16
+    container_name: postgres-db
+    restart: always
+    environment:
+      POSTGRES_DB: hotel
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  mongo-db:
+    image: mongo
+    container_name: mongo-db
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  api-hospedes:
+    build: ./api-hospedes
+    container_name: api-hospedes
+    ports:
+      - "5000:5000"
+    depends_on:
+      - postgres-db
+
+  api-quartos:
+    build: ./api-quartos
+    container_name: api-quartos
+    ports:
+      - "5001:5001"
+    depends_on:
+      - mongo-db
+
+  api-reservas:
+    build: ./api-reservas
+    container_name: api-reservas
+    ports:
+      - "5002:5002"
+    depends_on:
+      - api-hospedes
+      - api-quartos
+
+volumes:
+  postgres_data:
+  mongo_data:
